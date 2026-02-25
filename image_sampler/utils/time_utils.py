@@ -26,6 +26,7 @@
 # ----------------------------------------------------------------------------------
 
 import os
+from contextlib import suppress
 from datetime import date, datetime, time
 from pathlib import Path
 from typing import Callable
@@ -41,11 +42,9 @@ EXIF_DATETIME_ORIGINAL = 36867
 
 def _parse_exif_datetime(value: str) -> datetime | None:
     """Parse EXIF datetime string 'YYYY:MM:DD HH:MM:SS' to datetime (naive, local)."""
-    try:
-        dt = datetime.strptime(value.strip(), "%Y:%m:%d %H:%M:%S")
-        return dt
-    except ValueError, TypeError:
-        return None
+    with suppress(ValueError, TypeError):
+        return datetime.strptime(value.strip(), "%Y:%m:%d %H:%M:%S")
+    return None
 
 
 def get_capture_time(path: str | Path) -> datetime | None:
@@ -55,7 +54,7 @@ def get_capture_time(path: str | Path) -> datetime | None:
         return None
 
     # Try to get the capture time from the EXIF data first
-    try:
+    with suppress(Exception):
         with Image.open(path) as img:
             exif = img.getexif()
             if exif is None:
@@ -66,15 +65,11 @@ def get_capture_time(path: str | Path) -> datetime | None:
                     if parsed is not None:
                         return parsed
                     break
-    except Exception:
-        pass
 
     # Fallback to the file modification time (local)
-    try:
-        mtime = os.path.getmtime(path)
-        return datetime.fromtimestamp(mtime)
-    except OSError:
-        return None
+    with suppress(OSError):
+        return datetime.fromtimestamp(os.path.getmtime(path))
+    return None
 
 
 def group_by_date(paths: list[Path], get_time: Callable[[Path], datetime | None] = get_capture_time) -> dict[date, list[tuple[Path, datetime]]]:
