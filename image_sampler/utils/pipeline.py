@@ -57,6 +57,7 @@ def run_pipeline(
     start_time: time,
     end_time: time,
     on_scan_progress: Callable[[int], None] | None = None,
+    on_scan_complete: Callable[[int], None] | None = None,
     on_copy_progress: Callable[[int, int], None] | None = None,
 ) -> PipelineResult:
     """Runs the full pipeline: scan, group by date, filter by time, select evenly, copy and returns a PipelineResult with counts and any errors. Days with no images in range are skipped."""
@@ -75,6 +76,8 @@ def run_pipeline(
 
     paths = scan_directory(source_dir, on_progress=on_scan_progress)
     total = len(paths)
+    if on_scan_complete:
+        on_scan_complete(total)
     by_date = group_by_date(paths)
     skipped_no_time = total - sum(len(items) for items in by_date.values())
 
