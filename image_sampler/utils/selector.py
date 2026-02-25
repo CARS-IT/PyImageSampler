@@ -28,6 +28,8 @@
 from datetime import date, datetime, time
 from pathlib import Path
 
+__all__ = ["select_per_day"]
+
 
 def _time_to_seconds(t: time) -> float:
     """Converts time to seconds since midnight for arithmetic operations."""

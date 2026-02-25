@@ -30,6 +30,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+__all__ = ["copy_selected"]
+
 
 def _safe_filename(dt: datetime, original_name: str) -> str:
     """Build unique filename: YYYY-MM-DD_HH-MM-SS_originalname."""

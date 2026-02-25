@@ -29,6 +29,9 @@ import os
 from pathlib import Path
 from typing import Callable, Iterable
 
+__all__ = ["scan_directory"]
+
+
 # Default image extensions (lowercase, with leading dot)
 DEFAULT_IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".webp"})
 
